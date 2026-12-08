@@ -1,0 +1,26 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+# 1. Upload and read the original image
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+h, w = img.shape[:2]
+
+# ---------- Method 1: Text watermark ----------
+overlay = img.copy()
+text = "MY WATERMARK"
+font = cv2.FONT_HERSHEY_SIMPLEX
+
+# Draw the text on a copy of the image (bottom-right corner)
+cv2.putText(overlay, text, (int(w*0.45), int(h*0.95)),
+            font, w/600, (255, 255, 255), 2, cv2.LINE_AA)
+
+# Blend: alpha = watermark strength (0 = invisible, 1 = fully solid)
+alpha = 0.5
+text_wm = cv2.addWeighted(overlay, alpha, img, 1 - alpha, 0)
+
+cv2_imshow(img)
+cv2_imshow(text_wm)
+cv2.imwrite("watermarked_text.jpg", text_wm)
