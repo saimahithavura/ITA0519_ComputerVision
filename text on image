@@ -1,0 +1,33 @@
+import cv2
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+def add_text_to_image(img, text):
+    h, w = img.shape[:2]
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    font_scale = w / 600          # text size grows with image width
+    thickness = 2
+
+    # Get the text size so it can be centered
+    (tw, th), _ = cv2.getTextSize(text, font, font_scale, thickness)
+    x = (w - tw) // 2
+    y = (h + th) // 2
+
+    # Black outline first, then colored text on top (readable on any background)
+    cv2.putText(img, text, (x, y), font, font_scale, (0, 0, 0), thickness + 3, cv2.LINE_AA)
+    cv2.putText(img, text, (x, y), font, font_scale, (0, 255, 255), thickness, cv2.LINE_AA)
+    return img
+
+# 1. Upload your image
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+
+# 2. Take the text from the user
+text = input("Enter the text: ")
+
+# 3. Write the text on the image
+result = add_text_to_image(img, text)
+
+# 4. Display and save
+cv2_imshow(result)
+cv2.imwrite("text_on_image.jpg", result)
