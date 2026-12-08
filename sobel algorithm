@@ -1,0 +1,32 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+# 1. Upload and read the image
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+
+# 2. Convert to grayscale
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+# 3. Apply Sobel in X and Y directions
+# cv2.CV_64F keeps negative values so no edge information is lost
+sobel_x = cv2.Sobel(gray, cv2.CV_64F, 1, 0, ksize=3)   # vertical edges
+sobel_y = cv2.Sobel(gray, cv2.CV_64F, 0, 1, ksize=3)   # horizontal edges
+
+# 4. Convert back to 8-bit (absolute values)
+sobel_x = cv2.convertScaleAbs(sobel_x)
+sobel_y = cv2.convertScaleAbs(sobel_y)
+
+# 5. Combine both directions
+sobel_combined = cv2.addWeighted(sobel_x, 0.5, sobel_y, 0.5, 0)
+
+# 6. Display results
+cv2_imshow(gray)
+cv2_imshow(sobel_x)
+cv2_imshow(sobel_y)
+cv2_imshow(sobel_combined)
+
+# 7. Save the result
+cv2.imwrite("sobel_image.jpg", sobel_combined)
