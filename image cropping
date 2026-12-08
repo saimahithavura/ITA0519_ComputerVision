@@ -1,0 +1,39 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+# 1. Upload and read the image
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+h, w = img.shape[:2]
+print("Image size (height, width):", h, w)
+
+# 2. CROP: select a region of interest (ROI)
+# Format: img[y_start:y_end, x_start:x_end]
+y1, y2 = int(h * 0.2), int(h * 0.5)
+x1, x2 = int(w * 0.2), int(w * 0.5)
+roi = img[y1:y2, x1:x2]
+
+# 3. COPY: .copy() makes an independent copy of the ROI
+roi_copy = roi.copy()
+
+# 4. PASTE: place the ROI at a new location in a copy of the image
+result = img.copy()
+roi_h, roi_w = roi_copy.shape[:2]
+
+paste_y, paste_x = int(h * 0.6), int(w * 0.6)
+result[paste_y:paste_y + roi_h, paste_x:paste_x + roi_w] = roi_copy
+
+# 5. Draw a rectangle on the original to show the selected region
+marked = img.copy()
+cv2.rectangle(marked, (x1, y1), (x2, y2), (0, 255, 0), 2)
+
+# 6. Display results
+cv2_imshow(marked)       # original with selected region
+cv2_imshow(roi)          # cropped ROI
+cv2_imshow(result)       # ROI pasted at the new location
+
+# 7. Save the results
+cv2.imwrite("cropped_roi.jpg", roi)
+cv2.imwrite("pasted_result.jpg", result)
