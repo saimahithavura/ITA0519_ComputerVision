@@ -1,0 +1,25 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+# 1. Upload and read the image
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+
+# 2. Convert to grayscale and then to binary (white foreground, black background)
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+_, binary = cv2.threshold(gray, 127, 255, cv2.THRESH_BINARY)
+
+# 3. Create a kernel (structuring element)
+kernel = np.ones((5, 5), np.uint8)
+
+# 4. Apply closing
+closing = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel)
+
+# 5. Display binary and closed images
+cv2_imshow(binary)
+cv2_imshow(closing)
+
+# 6. Save the result
+cv2.imwrite("closing_result.jpg", closing)
