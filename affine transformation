@@ -1,0 +1,26 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+# 1. Upload and read the image
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+h, w = img.shape[:2]
+
+# 2. Pick 3 points in the original image
+pts1 = np.float32([[50, 50], [200, 50], [50, 200]])
+
+# 3. Choose where those 3 points should move to
+pts2 = np.float32([[10, 100], [200, 50], [100, 250]])
+
+# 4. Calculate the affine matrix and apply it
+M = cv2.getAffineTransform(pts1, pts2)
+affine = cv2.warpAffine(img, M, (w, h))
+
+# 5. Display original and transformed images
+cv2_imshow(img)
+cv2_imshow(affine)
+
+# 6. Save the result
+cv2.imwrite("affine_image.jpg", affine)
