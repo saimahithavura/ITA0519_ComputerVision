@@ -1,0 +1,12 @@
+import cv2
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+
+# (5,5) is the kernel size, 0 lets OpenCV calculate sigma
+blur = cv2.GaussianBlur(img, (5, 5), 0)
+
+cv2_imshow(img)
+cv2_imshow(blur)
