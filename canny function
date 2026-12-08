@@ -1,0 +1,14 @@
+import cv2
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+# 100 = lower threshold, 200 = upper threshold
+edges = cv2.Canny(gray, 100, 200)
+
+cv2_imshow(img)
+cv2_imshow(edges)
