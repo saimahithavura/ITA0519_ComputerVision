@@ -1,0 +1,38 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+# 1. Upload and read the image
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+# 2. Given threshold values (change these as needed)
+T1 = 100   # lower threshold
+T2 = 180   # upper threshold
+
+# 3. Simple binary segmentation using one threshold
+_, binary = cv2.threshold(gray, T1, 255, cv2.THRESH_BINARY)
+
+# 4. Range segmentation: pixels between T1 and T2 become white
+range_seg = cv2.inRange(gray, T1, T2)
+
+# 5. Multi-level segmentation: 3 regions (dark, medium, bright)
+multi = np.zeros_like(gray)
+multi[gray < T1] = 0                     # dark region
+multi[(gray >= T1) & (gray < T2)] = 128  # medium region
+multi[gray >= T2] = 255                  # bright region
+
+# 6. Extract the segmented part of the original color image
+segmented_color = cv2.bitwise_and(img, img, mask=range_seg)
+
+# 7. Display results
+cv2_imshow(gray)
+cv2_imshow(binary)
+cv2_imshow(range_seg)
+cv2_imshow(multi)
+cv2_imshow(segmented_color)
+
+# 8. Save the result
+cv2.imwrite("segmented.jpg", multi)
