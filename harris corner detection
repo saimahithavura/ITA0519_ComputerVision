@@ -1,0 +1,30 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+# 1. Upload and read the image
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+
+# 2. Convert to grayscale and float32 (required by cornerHarris)
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+gray = np.float32(gray)
+
+# 3. Apply Harris Corner Detection
+# blockSize=2, ksize=3, k=0.04
+dst = cv2.cornerHarris(gray, 2, 3, 0.04)
+
+# 4. Dilate the result to make corners easier to see
+dst = cv2.dilate(dst, None)
+
+# 5. Mark corners in red (threshold = 1% of the maximum value)
+result = img.copy()
+result[dst > 0.01 * dst.max()] = [0, 0, 255]
+
+# 6. Display original and result
+cv2_imshow(img)
+cv2_imshow(result)
+
+# 7. Save the result
+cv2.imwrite("harris_corners.jpg", result)
