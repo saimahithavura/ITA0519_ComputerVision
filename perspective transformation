@@ -1,0 +1,28 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+# 1. Upload and read the image
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+h, w = img.shape[:2]
+
+# 2. Pick 4 points in the original image (top-left, top-right, bottom-left, bottom-right)
+pts1 = np.float32([[w*0.1, h*0.1], [w*0.9, h*0.1],
+                   [w*0.1, h*0.9], [w*0.9, h*0.9]])
+
+# 3. Choose where those 4 points should move to
+pts2 = np.float32([[w*0.2, h*0.2], [w*0.8, h*0.1],
+                   [w*0.1, h*0.9], [w*0.9, h*0.8]])
+
+# 4. Calculate the perspective matrix and apply it
+M = cv2.getPerspectiveTransform(pts1, pts2)
+perspective = cv2.warpPerspective(img, M, (w, h))
+
+# 5. Display original and transformed images
+cv2_imshow(img)
+cv2_imshow(perspective)
+
+# 6. Save the result
+cv2.imwrite("perspective_image.jpg", perspective)
