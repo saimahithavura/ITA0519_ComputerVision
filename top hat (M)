@@ -1,0 +1,25 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+# 1. Upload and read the image
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+
+# 2. Convert to grayscale (top hat works well on grayscale images)
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+# 3. Create a kernel (structuring element)
+# Make it larger than the details you want to extract
+kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (15, 15))
+
+# 4. Apply top hat
+tophat = cv2.morphologyEx(gray, cv2.MORPH_TOPHAT, kernel)
+
+# 5. Display grayscale and top hat images
+cv2_imshow(gray)
+cv2_imshow(tophat)
+
+# 6. Save the result
+cv2.imwrite("tophat_result.jpg", tophat)
