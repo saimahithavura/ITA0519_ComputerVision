@@ -1,0 +1,22 @@
+import cv2
+import matplotlib.pyplot as plt
+from google.colab import files
+
+def analyze_histogram(img):
+    colors = ('b', 'g', 'r')
+    names = ('Blue', 'Green', 'Red')
+
+    for i, color in enumerate(colors):
+        hist = cv2.calcHist([img], [i], None, [256], [0, 256])
+        plt.plot(hist, color=color, label=names[i])
+
+    plt.title("Color Histogram")
+    plt.xlabel("Pixel Intensity (0-255)")
+    plt.ylabel("Number of Pixels")
+    plt.legend()
+    plt.show()
+
+# Use the function
+uploaded = files.upload()
+img = cv2.imread(list(uploaded.keys())[0])
+analyze_histogram(img)
