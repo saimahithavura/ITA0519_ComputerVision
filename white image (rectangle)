@@ -1,0 +1,25 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+
+def create_rectangle_image(height, width):
+    # White image (3 channels, all values 255)
+    img = np.ones((height, width, 3), np.uint8) * 255
+
+    # Rectangle corners: top-left (x1, y1) and bottom-right (x2, y2)
+    x1, y1 = width // 4, height // 4
+    x2, y2 = 3 * width // 4, 3 * height // 4
+
+    # Draw the rectangle (BGR color, thickness 3)
+    cv2.rectangle(img, (x1, y1), (x2, y2), (255, 0, 0), 3)
+
+    return img
+
+# Take size from the user
+h = int(input("Enter image height: "))
+w = int(input("Enter image width: "))
+
+result = create_rectangle_image(h, w)
+
+cv2_imshow(result)
+cv2.imwrite("rectangle.png", result)
