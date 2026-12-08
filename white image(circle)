@@ -1,0 +1,25 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+
+def create_circle_image(height, width):
+    # White image (3 channels, all values 255)
+    img = np.ones((height, width, 3), np.uint8) * 255
+
+    # Circle center (x, y) and radius
+    center = (width // 2, height // 2)
+    radius = min(height, width) // 4
+
+    # Draw the circle (BGR color, thickness 3)
+    cv2.circle(img, center, radius, (0, 0, 255), 3)
+
+    return img
+
+# Take size from the user
+h = int(input("Enter image height: "))
+w = int(input("Enter image width: "))
+
+result = create_circle_image(h, w)
+
+cv2_imshow(result)
+cv2.imwrite("circle.png", result)
