@@ -1,0 +1,28 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+
+def create_image(height, width):
+    # White image (3 channels, all values 255)
+    img = np.ones((height, width, 3), np.uint8) * 255
+
+    # Box size = 1/10th of the image size
+    bh = height // 10
+    bw = width // 10
+
+    # Colors are in BGR order
+    img[0:bh, 0:bw] = (0, 0, 0)                 # Top-left: Black
+    img[0:bh, width - bw:width] = (255, 0, 0)   # Top-right: Blue
+    img[height - bh:height, 0:bw] = (0, 255, 0) # Bottom-left: Green
+    img[height - bh:height, width - bw:width] = (0, 0, 255)  # Bottom-right: Red
+
+    return img
+
+# Take size from the user
+h = int(input("Enter image height: "))
+w = int(input("Enter image width: "))
+
+result = create_image(h, w)
+
+cv2_imshow(result)
+cv2.imwrite("corner_boxes.png", result)
