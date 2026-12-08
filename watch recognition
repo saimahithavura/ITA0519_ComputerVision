@@ -1,0 +1,59 @@
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+from google.colab import files
+
+# 1. Upload the reference watch image (template)
+print("Upload the WATCH template image:")
+up1 = files.upload()
+template = cv2.imread(list(up1.keys())[0])
+
+# 2. Upload the scene image (where the watch should be found)
+print("Upload the SCENE image:")
+up2 = files.upload()
+scene = cv2.imread(list(up2.keys())[0])
+
+# 3. Convert both to grayscale
+g1 = cv2.cvtColor(template, cv2.COLOR_BGR2GRAY)
+g2 = cv2.cvtColor(scene, cv2.COLOR_BGR2GRAY)
+
+# 4. Detect keypoints and descriptors using ORB
+orb = cv2.ORB_create(2000)
+kp1, des1 = orb.detectAndCompute(g1, None)
+kp2, des2 = orb.detectAndCompute(g2, None)
+
+# 5. Match descriptors and keep the best ones
+bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+matches = sorted(bf.match(des1, des2), key=lambda m: m.distance)
+good = matches[:50]
+print("Good matches:", len(good))
+
+# 6. Find the watch location using homography
+result = scene.copy()
+found = False
+
+if len(good) >= 10:
+    src = np.float32([kp1[m.queryIdx].pt for m in good]).reshape(-1, 1, 2)
+    dst = np.float32([kp2[m.trainIdx].pt for m in good]).reshape(-1, 1, 2)
+
+    M, mask = cv2.findHomography(src, dst, cv2.RANSAC, 5.0)
+
+    if M is not None and mask.sum() >= 10:   # at least 10 inlier matches
+        h, w = g1.shape
+        corners = np.float32([[0, 0], [0, h-1], [w-1, h-1], [w-1, 0]]).reshape(-1, 1, 2)
+        box = cv2.perspectiveTransform(corners, M)
+
+        cv2.polylines(result, [np.int32(box)], True, (0, 255, 0), 3)
+        cv2.putText(result, "Watch", (int(box[0][0][0]), int(box[0][0][1]) - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+        found = True
+
+print("Watch detected!" if found else "Watch NOT found.")
+
+# 7. Display matches and final result
+match_img = cv2.drawMatches(template, kp1, scene, kp2, good, None, flags=2)
+cv2_imshow(match_img)
+cv2_imshow(result)
+
+# 8. Save the result
+cv2.imwrite("watch_detected.jpg", result)
